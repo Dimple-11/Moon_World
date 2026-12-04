@@ -17,6 +17,8 @@ function slugify(text) {
     .replace(/\-\-+/g, '-');
 }
 
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // GET /api/blogs - Public: Published posts only
 router.get('/', async (req, res) => {
   try {
@@ -28,11 +30,12 @@ router.get('/', async (req, res) => {
       if (category && category !== 'All') query.category = category;
       if (tag) query.tags = tag;
       if (search) {
+        const safeSearch = escapeRegex(search);
         query.$or = [
-          { title: { $regex: search, $options: 'i' } },
-          { subtitle: { $regex: search, $options: 'i' } },
-          { excerpt: { $regex: search, $options: 'i' } },
-          { tags: { $regex: search, $options: 'i' } }
+          { title: { $regex: safeSearch, $options: 'i' } },
+          { subtitle: { $regex: safeSearch, $options: 'i' } },
+          { excerpt: { $regex: safeSearch, $options: 'i' } },
+          { tags: { $regex: safeSearch, $options: 'i' } }
         ];
       }
 
@@ -148,7 +151,7 @@ router.get('/admin/all', requireAuth, async (req, res) => {
 // POST /api/blogs/admin - Protected: Create blog
 router.post('/admin', requireAuth, async (req, res) => {
   try {
-    const { title, subtitle, excerpt, content, coverImage, category, tags, status, seoTitle, seoDescription } = req.body;
+    const { title, subtitle, excerpt, content, coverImage, category, tags, status, seoTitle, seoDescription } = req.body || {};
 
     if (!title || !content) {
       return res.status(400).json({ success: false, error: 'Title and content are required.' });
@@ -219,7 +222,7 @@ router.post('/admin', requireAuth, async (req, res) => {
 // PUT /api/blogs/admin/:id - Protected: Update blog
 router.put('/admin/:id', requireAuth, async (req, res) => {
   try {
-    const { title, subtitle, excerpt, content, coverImage, category, tags, status, seoTitle, seoDescription } = req.body;
+    const { title, subtitle, excerpt, content, coverImage, category, tags, status, seoTitle, seoDescription } = req.body || {};
     const hasDB = await connectDB();
 
     if (hasDB) {

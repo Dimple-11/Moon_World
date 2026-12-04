@@ -1,0 +1,253 @@
+/* snapshot-folder.css - Layout wrapper for the Home Snapshot folder showcase.
+ *
+ * Customisation layer only: the React Bits <Folder /> component (src/components/Folder/)
+ * is copied verbatim and styled through its props (color / paperColor / theme / size).
+ * This file handles the wrapper geometry the section needs:
+ *   - overflow: visible all the way up so popped pages are never clipped
+ *   - reserved headroom (padding-top) for pages popping above an open folder
+ *   - responsive folder grid: 1 col <600px, 2x2 600-1100px, 4 cols >=1100px
+ *   - a higher z-index for the open folder's slot
+ *   - a calm placeholder with reserved height before the lazy chunk lands
+ *   - real <a> skip links, visually hidden until keyboard focus
+ *
+ * Imported after snapshot.css in src/main.jsx so these layout rules take
+ * precedence where both apply. No Folder-internal classes are targeted here
+ * (they are unknown until the verbatim Folder source is reviewed).
+ */
+
+/* Let popped pages escape the section and its container. */
+.home-snapshot-section {
+  overflow: visible;
+}
+
+.home-snapshot-section .section-container {
+  overflow: visible;
+}
+
+.snapshot-showcase {
+  position: relative;
+  overflow: visible;
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 3rem;
+  justify-items: center;
+  margin: 0 auto;
+  padding-top: 10rem; /* headroom for pages popping above an open folder */
+  min-height: 400px;  /* reserved height while the lazy chunk loads */
+}
+
+@media (min-width: 600px) {
+  .snapshot-showcase {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3.5rem;
+    padding-top: 12rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .snapshot-showcase {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4rem;
+    padding-top: 14rem;
+    min-height: 520px;
+  }
+}
+
+/* One folder slot. The open folder lifts above its siblings. */
+.folder-slot {
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+}
+
+.folder-slot.is-open {
+  z-index: 2;
+}
+
+/* Calm placeholder with reserved height (no layout jump). */
+.snapshot-placeholder {
+  width: 100%;
+  min-height: 400px;
+}
+
+/* Real <a> skip links to all nine destinations.
+   Visually hidden by default, shown only on keyboard focus. */
+.snapshot-skip-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.snapshot-skip-links a {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.snapshot-skip-links a:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  clip: auto;
+  clip-path: none;
+  overflow: visible;
+  white-space: normal;
+  padding: 0.6rem 0.9rem;
+  margin: 0.25rem 0;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-family: var(--font-body);
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snapshot-skip-links a {
+    transition: none;
+  }
+}
+
+/* Folder pages (the former cards). All spacing scales with --folder-scale
+   so pages stay proportional when the size prop changes viewport to viewport.
+   Kept deliberately compact: they live inside folder-item boxes with
+   overflow: hidden, so nothing may spill. */
+.folder-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(4px * var(--folder-scale));
+  padding: calc(10px * var(--folder-scale)) calc(9px * var(--folder-scale));
+  overflow: hidden;
+  color: var(--text-primary);
+}
+
+.folder-page-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.folder-page-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(34px * var(--folder-scale));
+  height: calc(34px * var(--folder-scale));
+  border-radius: calc(8px * var(--folder-scale));
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--accent-primary);
+  flex: none;
+}
+
+.folder-page-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: calc(12px * var(--folder-scale));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.folder-page-body {
+  margin: 0;
+  font-size: calc(9.5px * var(--folder-scale));
+  line-height: 1.45;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.folder-page-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(3px * var(--folder-scale));
+}
+
+.folder-page-lines li {
+  font-size: calc(9px * var(--folder-scale));
+  line-height: 1.35;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  padding-left: calc(10px * var(--folder-scale));
+  position: relative;
+}
+
+.folder-page-lines li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent-lavender);
+}
+
+.folder-page-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(4px * var(--folder-scale));
+}
+
+.folder-page-chip {
+  padding: calc(2px * var(--folder-scale)) calc(6px * var(--folder-scale));
+  border: 1px solid var(--border-color);
+  border-radius: calc(10px * var(--folder-scale));
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: calc(7.5px * var(--folder-scale));
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.folder-page-cue {
+  align-self: flex-end;
+  margin-top: auto;
+  font-size: calc(10px * var(--folder-scale));
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+/* Section copy for the folder showcase (HomeSnapshot keeps the pill and
+   heading; this adds the hint line below the subtitle). */
+.snapshot-hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder-page,
+  .folder-page-title,
+  .folder-page-body,
+  .folder-page-lines li,
+  .folder-page-chip,
+  .folder-page-cue {
+    transition: none !important;
+  }
+}

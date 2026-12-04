@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Image, PlusCircle, Trash2, Sparkles, Check, X, Calendar, Tag } from 'lucide-react';
+import { apiUrl, safeJson } from '../../utils/api';
 
 const CATEGORIES = ['Hackathons', 'Tech & Setups', 'Campus Life', 'Creative Artwork', 'Aesthetic'];
 
@@ -20,8 +21,8 @@ export default function AdminGallery() {
   const fetchGallery = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/gallery');
-      const data = await res.json();
+      const res = await fetch(apiUrl('/api/gallery'));
+      const data = await safeJson(res);
       if (data.success) {
         setItems(data.items || []);
       }
@@ -42,7 +43,7 @@ export default function AdminGallery() {
 
     try {
       setSubmitting(true);
-      const res = await fetch('/api/gallery/admin', {
+      const res = await fetch(apiUrl('/api/gallery/admin'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -56,7 +57,7 @@ export default function AdminGallery() {
         })
       });
 
-      const data = await res.json();
+      const data = await safeJson(res);
       if (data.success) {
         setShowModal(false);
         setTitle('');
@@ -76,7 +77,7 @@ export default function AdminGallery() {
     if (!window.confirm('Delete this photograph from the scrapbook?')) return;
 
     try {
-      await fetch(`/api/gallery/admin/${id}`, {
+      await fetch(apiUrl(`/api/gallery/admin/${id}`), {
         method: 'DELETE',
         credentials: 'include'
       });

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, MapPin, Send, CheckCircle2, AlertCircle, Sparkles, Copy, Check, Heart } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import { personalInfo } from '../data/portfolioData';
+import { apiUrl, safeJson } from '../utils/api';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -53,13 +54,13 @@ export default function Contact() {
 
     try {
       setSubmitting(true);
-      const res = await fetch('/api/messages', {
+      const res = await fetch(apiUrl('/api/messages'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
       });
 
-      const data = await res.json();
+      const data = await safeJson(res);
       if (!data.success) {
         throw new Error(data.error || 'Failed to send note.');
       }
@@ -68,7 +69,11 @@ export default function Contact() {
       setPersisted(data.storage === 'mongodb');
     } catch (err) {
       console.error('Contact submission error:', err);
-      setSubmitError(err.message || 'Unable to connect to server. Please try again.');
+      setSubmitError(
+        err.message?.includes('Backend API is not available')
+          ? `The contact server isn't connected on this deployment yet — you can email me directly at ${personalInfo.email}.`
+          : err.message || 'Unable to connect to server. Please try again.'
+      );
     } finally {
       setSubmitting(false);
     }

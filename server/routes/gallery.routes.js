@@ -34,7 +34,7 @@ router.get('/', async (req, res) => {
 // POST /api/gallery/admin - Protected: Add photograph
 router.post('/admin', requireAuth, async (req, res) => {
   try {
-    const { title, description, imageUrl, thumbnailUrl, category, albumId, altText, isFeatured, dateTaken } = req.body;
+    const { title, description, imageUrl, thumbnailUrl, category, albumId, altText, isFeatured, dateTaken } = req.body || {};
 
     if (!title || !imageUrl) {
       return res.status(400).json({ success: false, error: 'Title and image URL are required.' });

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Database, AlertTriangle } from 'lucide-react';
+import { apiUrl, safeJson } from '../utils/api';
 
 /**
  * Small, clear indicator that the studio is running on the in-memory
@@ -13,8 +14,8 @@ export default function DatabaseStatusBanner() {
 
     async function check() {
       try {
-        const res = await fetch('/api/health');
-        const data = await res.json();
+        const res = await fetch(apiUrl('/api/health'));
+        const data = await safeJson(res);
         if (!cancelled) setStatus(data?.database || null);
       } catch {
         // The API being unreachable is a separate concern; stay quiet here.

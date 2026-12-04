@@ -11,8 +11,19 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     // Vite must not inherit NODE_ENV=development from the server's .env.
-    // All current values are server-only; no client VITE_ vars are used.
+    // All current values are server-only; VITE_ vars are picked up from CI env.
     envDir: false,
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+            'motion-vendor': ['framer-motion'],
+            'icons-vendor': ['lucide-react']
+          }
+        }
+      }
+    },
     server: {
       port: 5173,
       host: true,

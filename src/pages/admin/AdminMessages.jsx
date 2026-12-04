@@ -3,6 +3,7 @@ import {
   Inbox, Search, Mail, MailOpen, Archive, Trash2,
   ExternalLink, Clock, User, Check, X, Filter
 } from 'lucide-react';
+import { apiUrl, safeJson } from '../../utils/api';
 
 export default function AdminMessages() {
   const [messages, setMessages] = useState([]);
@@ -14,10 +15,10 @@ export default function AdminMessages() {
   const fetchMessages = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`/api/messages?filter=${filter}&search=${encodeURIComponent(search)}`, {
+      const res = await fetch(apiUrl(`/api/messages?filter=${filter}&search=${encodeURIComponent(search)}`), {
         credentials: 'include'
       });
-      const data = await res.json();
+      const data = await safeJson(res);
       if (data.success) {
         setMessages(data.messages || []);
       }
@@ -35,7 +36,7 @@ export default function AdminMessages() {
   const toggleRead = async (id, currentStatus, e) => {
     e?.stopPropagation();
     try {
-      await fetch(`/api/messages/${id}/read`, {
+      await fetch(apiUrl(`/api/messages/${id}/read`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -53,7 +54,7 @@ export default function AdminMessages() {
   const toggleArchive = async (id, currentStatus, e) => {
     e?.stopPropagation();
     try {
-      await fetch(`/api/messages/${id}/archive`, {
+      await fetch(apiUrl(`/api/messages/${id}/archive`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -72,7 +73,7 @@ export default function AdminMessages() {
     e?.stopPropagation();
     if (!window.confirm('Are you sure you want to permanently delete this inquiry?')) return;
     try {
-      await fetch(`/api/messages/${id}`, {
+      await fetch(apiUrl(`/api/messages/${id}`), {
         method: 'DELETE',
         credentials: 'include'
       });

@@ -4,6 +4,7 @@ import {
   Save, Eye, ArrowLeft, Image, Sparkles, Check,
   Bold, Italic, Heading2, Code, Quote, List, Link as LinkIcon
 } from 'lucide-react';
+import { apiUrl, safeJson } from '../../utils/api';
 
 const CATEGORIES = [
   'Engineering',
@@ -46,8 +47,8 @@ export default function AdminBlogEditor() {
     async function loadPost() {
       try {
         setLoading(true);
-        const res = await fetch('/api/blogs/admin/all', { credentials: 'include' });
-        const data = await res.json();
+        const res = await fetch(apiUrl('/api/blogs/admin/all'), { credentials: 'include' });
+        const data = await safeJson(res);
         if (data.success && data.blogs) {
           const found = data.blogs.find(b => b._id === editId);
           if (found) {
@@ -129,7 +130,7 @@ export default function AdminBlogEditor() {
 
     try {
       setLoading(true);
-      const url = editId ? `/api/blogs/admin/${editId}` : '/api/blogs/admin';
+      const url = editId ? apiUrl(`/api/blogs/admin/${editId}`) : apiUrl('/api/blogs/admin');
       const method = editId ? 'PUT' : 'POST';
 
       const res = await fetch(url, {
@@ -139,7 +140,7 @@ export default function AdminBlogEditor() {
         body: JSON.stringify(payload)
       });
 
-      const data = await res.json();
+      const data = await safeJson(res);
       if (!data.success) {
         throw new Error(data.error || 'Failed to save article.');
       }

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Search, ArrowRight, Calendar, Clock, Sparkles, Tag } from 'lucide-react';
 import { initialBlogs } from '../data/fallbackContent.js';
+import { apiUrl, safeJson } from '../utils/api';
 
 const CATEGORIES = [
   'All',
@@ -12,6 +13,24 @@ const CATEGORIES = [
   'Personal Journal'
 ];
 
+function filterFallbackBlogs(category, search) {
+  let list = initialBlogs.filter((b) => b.status === 'published');
+  if (category && category !== 'All') {
+    list = list.filter((b) => b.category === category);
+  }
+  const q = search.trim().toLowerCase();
+  if (q) {
+    list = list.filter(
+      (b) =>
+        b.title.toLowerCase().includes(q) ||
+        b.subtitle?.toLowerCase().includes(q) ||
+        b.excerpt?.toLowerCase().includes(q) ||
+        b.tags?.some((t) => t.toLowerCase().includes(q))
+    );
+  }
+  return list;
+}
+
 export default function BlogPage() {
   const [blogs, setBlogs] = useState(initialBlogs);
   const [activeCategory, setActiveCategory] = useState('All');
@@ -19,21 +38,29 @@ export default function BlogPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     async function loadBlogs() {
       try {
         setLoading(true);
-        const res = await fetch(`/api/blogs?category=${activeCategory}&search=${encodeURIComponent(search)}`);
-        const data = await res.json();
-        if (data.success && data.blogs) {
+        const res = await fetch(
+          apiUrl(`/api/blogs?category=${encodeURIComponent(activeCategory)}&search=${encodeURIComponent(search)}`)
+        );
+        const data = await safeJson(res);
+        if (!cancelled && data.success && data.blogs) {
           setBlogs(data.blogs);
         }
       } catch (e) {
-        console.warn('Using seeded blogs fallback:', e);
+        if (!cancelled) {
+          setBlogs(filterFallbackBlogs(activeCategory, search));
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
     loadBlogs();
+    return () => {
+      cancelled = true;
+    };
   }, [activeCategory, search]);
 
   const featured = blogs[0];

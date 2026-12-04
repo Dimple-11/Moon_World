@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, PlusCircle, Edit3, Trash2, ExternalLink, Calendar, Eye } from 'lucide-react';
+import { apiUrl, safeJson } from '../../utils/api';
 
 export default function AdminBlogs() {
   const [blogs, setBlogs] = useState([]);
@@ -11,8 +12,8 @@ export default function AdminBlogs() {
   const fetchBlogs = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/blogs/admin/all', { credentials: 'include' });
-      const data = await res.json();
+      const res = await fetch(apiUrl('/api/blogs/admin/all'), { credentials: 'include' });
+      const data = await safeJson(res);
       if (data.success) {
         setBlogs(data.blogs || []);
       }
@@ -32,7 +33,7 @@ export default function AdminBlogs() {
     if (!window.confirm(`Are you sure you want to permanently delete "${title}"?`)) return;
 
     try {
-      await fetch(`/api/blogs/admin/${id}`, {
+      await fetch(apiUrl(`/api/blogs/admin/${id}`), {
         method: 'DELETE',
         credentials: 'include'
       });

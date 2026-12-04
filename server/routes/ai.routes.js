@@ -6,7 +6,7 @@ const router = Router();
 // POST /api/ai/mochi - Public AI Companion endpoint with rate limiting
 router.post('/mochi', async (req, res) => {
   try {
-    const { message, history, page } = req.body;
+    const { message, history, page } = req.body || {};
     const clientIp = req.ip || req.connection?.remoteAddress || 'unknown';
 
     if (!message || typeof message !== 'string') {

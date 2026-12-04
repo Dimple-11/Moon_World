@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { apiUrl, safeJson } from '../utils/api';
 
 const AdminAuthContext = createContext(null);
 
@@ -10,10 +11,10 @@ export function AdminAuthProvider({ children }) {
   useEffect(() => {
     async function checkAuth() {
       try {
-        const res = await fetch('/api/auth/me', {
+        const res = await fetch(apiUrl('/api/auth/me'), {
           credentials: 'include'
         });
-        const data = await res.json();
+        const data = await safeJson(res);
         if (data.success && data.admin) {
           setAdmin(data.admin);
         } else {
@@ -29,13 +30,13 @@ export function AdminAuthProvider({ children }) {
   }, []);
 
   const login = async (email, password) => {
-    const res = await fetch('/api/auth/login', {
+    const res = await fetch(apiUrl('/api/auth/login'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
       body: JSON.stringify({ email, password })
     });
-    const data = await res.json();
+    const data = await safeJson(res);
     if (!data.success) {
       throw new Error(data.error || 'Failed to authenticate');
     }
@@ -45,7 +46,7 @@ export function AdminAuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      await fetch('/api/auth/logout', {
+      await fetch(apiUrl('/api/auth/logout'), {
         method: 'POST',
         credentials: 'include'
       });

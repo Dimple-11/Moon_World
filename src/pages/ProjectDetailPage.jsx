@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, Tag, Calendar, Award } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Tag, Award, Lightbulb, Cpu, Wrench, CheckCircle2 } from 'lucide-react';
 import { GithubIcon } from '../components/BrandIcons';
 import { projectsData } from '../data/portfolioData';
 
@@ -19,6 +19,8 @@ export default function ProjectDetailPage() {
       </div>
     );
   }
+
+  const demoUrl = project.demo || project.live;
 
   return (
     <div className="page-view">
@@ -41,8 +43,8 @@ export default function ProjectDetailPage() {
                 <span>View Source</span>
               </a>
             )}
-            {project.live && (
-              <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+            {demoUrl && (
+              <a href={demoUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
                 <ExternalLink size={15} />
                 <span>Live Demo</span>
               </a>
@@ -58,6 +60,58 @@ export default function ProjectDetailPage() {
             <h2 className="detail-block-title">Project Overview</h2>
             <p className="detail-block-text">{project.description || project.shortDesc}</p>
           </div>
+
+          {project.problem && (
+            <div className="detail-block">
+              <h2 className="detail-block-title">
+                <Lightbulb size={18} className="detail-icon" /> Problem Statement
+              </h2>
+              <p className="detail-block-text">{project.problem}</p>
+            </div>
+          )}
+
+          {project.solution && (
+            <div className="detail-block">
+              <h2 className="detail-block-title">
+                <CheckCircle2 size={18} className="detail-icon" /> Solution Approach
+              </h2>
+              <p className="detail-block-text">{project.solution}</p>
+            </div>
+          )}
+
+          {project.architecture && (
+            <div className="detail-block">
+              <h2 className="detail-block-title">
+                <Cpu size={18} className="detail-icon" /> System Architecture
+              </h2>
+              <p className="detail-block-text">{project.architecture}</p>
+            </div>
+          )}
+
+          {project.myContribution && (
+            <div className="detail-block">
+              <h2 className="detail-block-title">
+                <Wrench size={18} className="detail-icon" /> My Contribution
+              </h2>
+              <p className="detail-block-text">{project.myContribution}</p>
+            </div>
+          )}
+
+          {project.challenges && (
+            <div className="detail-block">
+              <h2 className="detail-block-title">Key Engineering Challenges</h2>
+              <p className="detail-block-text">{project.challenges}</p>
+            </div>
+          )}
+
+          {project.results && (
+            <div className="detail-block">
+              <h2 className="detail-block-title">
+                <Award size={18} className="detail-icon" /> Impact &amp; Results
+              </h2>
+              <p className="detail-block-text">{project.results}</p>
+            </div>
+          )}
 
           {/* Tech Stack */}
           <div className="detail-block">

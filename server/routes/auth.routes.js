@@ -9,7 +9,7 @@ const router = Router();
 // POST /api/auth/login
 router.post('/login', rateLimitLogin, async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
     if (!email || !password) {
       return res.status(400).json({ success: false, error: 'Email and password are required.' });
@@ -33,11 +33,12 @@ router.post('/login', rateLimitLogin, async (req, res) => {
       await admin.save();
 
       const token = generateToken({ id: admin._id, email: admin.email, name: admin.name, role: admin.role });
+      const isProd = process.env.NODE_ENV === 'production';
 
       res.cookie('dimple_admin_token', token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
+        secure: isProd,
+        sameSite: isProd && process.env.CORS_ORIGIN ? 'none' : 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
       });
 
@@ -54,11 +55,12 @@ router.post('/login', rateLimitLogin, async (req, res) => {
 
     if (email.toLowerCase().trim() === envAdminEmail && password === envAdminPass) {
       const token = generateToken({ id: 'admin-mock-id', email: envAdminEmail, name: 'Dimple', role: 'owner' });
+      const isProd = process.env.NODE_ENV === 'production';
 
       res.cookie('dimple_admin_token', token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
+        secure: isProd,
+        sameSite: isProd && process.env.CORS_ORIGIN ? 'none' : 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000
       });
 
@@ -78,7 +80,12 @@ router.post('/login', rateLimitLogin, async (req, res) => {
 
 // POST /api/auth/logout
 router.post('/logout', (req, res) => {
-  res.clearCookie('dimple_admin_token');
+  const isProd = process.env.NODE_ENV === 'production';
+  res.clearCookie('dimple_admin_token', {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd && process.env.CORS_ORIGIN ? 'none' : 'lax',
+  });
   res.json({ success: true, message: 'Logged out successfully.' });
 });
 
@@ -90,7 +97,7 @@ router.get('/me', requireAuth, (req, res) => {
   });
 });
 
-// POST /api/auth/setup (Seed initial admin if none exists)
+// POST /api/auth/setup (Seed initial admin only when none exists and no env credentials are configured)
 router.post('/setup', async (req, res) => {
   try {
     const hasDB = await connectDB();
@@ -99,8 +106,8 @@ router.post('/setup', async (req, res) => {
     }
 
     const count = await Admin.countDocuments();
-    if (count > 0) {
-      return res.status(400).json({ success: false, error: 'Admin account already configured.' });
+    if (count > 0 || (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD)) {
+      return res.status(403).json({ success: false, error: 'Admin account is already managed or configured.' });
     }
 
     const { email, password, name } = req.body;

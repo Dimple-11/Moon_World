@@ -1,6 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Send, RotateCcw, Minimize2, Sparkles, Flower2 } from 'lucide-react';
+import { mochiKnowledgeBase } from '../data/portfolioData';
+import { apiUrl, safeJson } from '../utils/api';
+
+function matchLocalMochiReply(text) {
+  const q = text.toLowerCase();
+  const hit = mochiKnowledgeBase.find((entry) =>
+    entry.keywords.some((kw) => q.includes(kw))
+  );
+  if (hit) return hit.answer;
+  return "I'm running in offline guide mode right now, so I can best help with questions about Dimple's projects, skills, experience, achievements, resume, or contact details. 🌸";
+}
 
 // Bespoke original anime cat SVG vector for Mochi
 function MochiAvatarSVG({ state = 'idle', size = 64 }) {
@@ -356,13 +367,13 @@ export default function Mochi() {
         }));
 
       try {
-        const response = await fetch('/api/ai/mochi', {
+        const response = await fetch(apiUrl('/api/ai/mochi'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: text, history, page: pathname })
         });
 
-        const data = await response.json();
+        const data = await safeJson(response);
         if (!response.ok || !data.success) {
           throw new Error(data.error || 'Mochi could not answer just now.');
         }
@@ -374,16 +385,16 @@ export default function Mochi() {
           { id: nextId(), sender: 'mochi', text: data.reply, timestamp: timeNow() }
         ]);
       } catch (err) {
-        console.warn('Mochi chat error:', err);
+        console.warn('Mochi using local fallback:', err);
+        setIsOffline(true);
+        setCatState('talking');
         setMessages((prev) => [
           ...prev,
           {
             id: nextId(),
             sender: 'mochi',
-            text: "I lost my thread for a moment. It isn't your fault. We can try that again, or you can reach Dimple directly from the Contact page.",
-            timestamp: timeNow(),
-            failed: true,
-            retryText: text
+            text: matchLocalMochiReply(text),
+            timestamp: timeNow()
           }
         ]);
       } finally {

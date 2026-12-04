@@ -9,7 +9,7 @@ const DEFAULT_PLAYLIST = [
   {
     id: 'track-default-1',
     title: 'Sakura Petals in the Wind',
-    artist: 'Dimple\'s World Ambient',
+    artist: 'Dimplverse Ambient',
     cover: 'https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=400&q=80',
     isSynthetic: true,
     url: null,

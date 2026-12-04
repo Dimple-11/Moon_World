@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { personalInfo } from '../data/portfolioData';
 import { githubUrl, linkedinUrl, resumeUrl } from '../data/links';
+import { apiUrl, safeJson } from '../utils/api';
 
 const DEFAULTS = {
   brandName: personalInfo.brandName,
@@ -22,8 +23,8 @@ export function SiteSettingsProvider({ children }) {
 
     async function load() {
       try {
-        const res = await fetch('/api/settings');
-        const data = await res.json();
+        const res = await fetch(apiUrl('/api/settings'));
+        const data = await safeJson(res);
         if (!cancelled && data?.success && data.settings) {
           setSettings({ ...DEFAULTS, ...data.settings });
         }

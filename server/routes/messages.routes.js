@@ -1,10 +1,16 @@
 import { Router } from 'express';
 import { Message } from '../models/Message.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, createRateLimiter } from '../middleware/auth.js';
 import { connectDB } from '../db.js';
 import { inMemoryStore } from '../seedData.js';
 
 const router = Router();
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const rateLimitMessages = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxAttempts: 15,
+  message: 'Too many messages sent recently. Please wait a few minutes before sending another.',
+});
 
 // Basic HTML sanitizer to strip dangerous script tags
 function sanitize(str) {
@@ -15,9 +21,9 @@ function sanitize(str) {
 }
 
 // POST /api/messages - Public Contact Form Submission
-router.post('/', async (req, res) => {
+router.post('/', rateLimitMessages, async (req, res) => {
   try {
-    const { name, email, subject, message } = req.body;
+    const { name, email, subject, message } = req.body || {};
 
     const cleanName = sanitize(name);
     const cleanEmail = sanitize(email);
@@ -103,11 +109,12 @@ router.get('/', requireAuth, async (req, res) => {
       if (filter === 'inbox') query.isArchived = { $ne: true };
 
       if (search) {
+        const safeSearch = escapeRegex(search);
         query.$or = [
-          { name: { $regex: search, $options: 'i' } },
-          { email: { $regex: search, $options: 'i' } },
-          { subject: { $regex: search, $options: 'i' } },
-          { message: { $regex: search, $options: 'i' } }
+          { name: { $regex: safeSearch, $options: 'i' } },
+          { email: { $regex: safeSearch, $options: 'i' } },
+          { subject: { $regex: safeSearch, $options: 'i' } },
+          { message: { $regex: safeSearch, $options: 'i' } }
         ];
       }
 

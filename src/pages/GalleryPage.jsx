@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Image, Sparkles, X, ChevronLeft, ChevronRight, Calendar, Tag } from 'lucide-react';
 import { initialGallery } from '../data/fallbackContent.js';
+import { apiUrl, safeJson } from '../utils/api';
 
 const CATEGORIES = ['All', 'Hackathons', 'Tech & Setups', 'Campus Life', 'Creative Artwork', 'Aesthetic'];
 
@@ -11,21 +12,30 @@ export default function GalleryPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchPhotos() {
       try {
         setLoading(true);
-        const res = await fetch(`/api/gallery?category=${activeCategory}`);
-        const data = await res.json();
-        if (data.success && data.items) {
+        const res = await fetch(apiUrl(`/api/gallery?category=${encodeURIComponent(activeCategory)}`));
+        const data = await safeJson(res);
+        if (!cancelled && data.success && data.items) {
           setPhotos(data.items);
         }
       } catch (e) {
-        console.warn('Using seeded gallery fallback:', e);
+        if (!cancelled) {
+          const filtered = activeCategory === 'All'
+            ? initialGallery
+            : initialGallery.filter((g) => g.category === activeCategory);
+          setPhotos(filtered);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
     fetchPhotos();
+    return () => {
+      cancelled = true;
+    };
   }, [activeCategory]);
 
   const activePhoto = activeLightboxIndex !== null ? photos[activeLightboxIndex] : null;

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Settings, ShieldCheck, Database, Bot, Image, Check, RefreshCw, Save } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
+import { apiUrl, safeJson } from '../../utils/api';
 
 export default function AdminSettings() {
   const { admin } = useAdminAuth();
@@ -19,8 +20,8 @@ export default function AdminSettings() {
   const fetchHealth = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/health');
-      const data = await res.json();
+      const res = await fetch(apiUrl('/api/health'));
+      const data = await safeJson(res);
       setHealth(data);
     } catch (e) {
       console.error(e);
@@ -43,13 +44,13 @@ export default function AdminSettings() {
     try {
       setSaving(true);
       setSaveNote('');
-      const res = await fetch('/api/settings', {
+      const res = await fetch(apiUrl('/api/settings'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify(form)
       });
-      const data = await res.json();
+      const data = await safeJson(res);
       if (!data.success) throw new Error(data.error || 'Unable to save settings.');
       setSettings(data.settings);
       setSaveNote(data.storage === 'mongodb' ? 'Saved to the database.' : 'Saved for this session only (no database connected).');
@@ -152,7 +153,9 @@ export default function AdminSettings() {
 
             <div className="status-row">
               <span className="status-label">Backend API Server</span>
-              <span className="status-pill connected">Online (Port 5000)</span>
+              <span className={`status-pill ${health?.status === 'ok' ? 'connected' : 'warning'}`}>
+                {health?.status === 'ok' ? `Online (${health.environment || 'production'})` : 'Offline (Static Fallback)'}
+              </span>
             </div>
           </div>
         </div>

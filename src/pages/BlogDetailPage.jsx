@@ -5,6 +5,7 @@ import {
   Sparkles, Tag, ArrowRight, User
 } from 'lucide-react';
 import { initialBlogs } from '../data/fallbackContent.js';
+import { apiUrl, safeJson } from '../utils/api';
 
 export default function BlogDetailPage() {
   const { slug } = useParams();
@@ -17,8 +18,8 @@ export default function BlogDetailPage() {
     async function loadPost() {
       try {
         setLoading(true);
-        const res = await fetch(`/api/blogs/${slug}`);
-        const data = await res.json();
+        const res = await fetch(apiUrl(`/api/blogs/${slug}`));
+        const data = await safeJson(res);
         if (data.success && data.blog) {
           setBlog(data.blog);
           setRelated(data.related || []);

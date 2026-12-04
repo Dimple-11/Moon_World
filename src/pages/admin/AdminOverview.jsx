@@ -4,6 +4,7 @@ import {
   Inbox, BookOpen, Image, Sparkles, ArrowRight,
   Clock, CheckCircle, Mail, PlusCircle, ExternalLink
 } from 'lucide-react';
+import { apiUrl, safeJson } from '../../utils/api';
 
 export default function AdminOverview() {
   const [stats, setStats] = useState({
@@ -21,9 +22,9 @@ export default function AdminOverview() {
     async function fetchOverview() {
       try {
         const [msgRes, blogRes, galRes] = await Promise.all([
-          fetch('/api/messages?limit=5', { credentials: 'include' }).then(r => r.json()),
-          fetch('/api/blogs/admin/all', { credentials: 'include' }).then(r => r.json()),
-          fetch('/api/gallery').then(r => r.json())
+          fetch(apiUrl('/api/messages?limit=5'), { credentials: 'include' }).then(safeJson),
+          fetch(apiUrl('/api/blogs/admin/all'), { credentials: 'include' }).then(safeJson),
+          fetch(apiUrl('/api/gallery')).then(safeJson)
         ]);
 
         setStats({
